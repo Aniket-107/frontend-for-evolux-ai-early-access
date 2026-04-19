@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Evolux — Early Access to Game-Changing AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Variables ─────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060a;
+  --surface:#0e0e16;
+  --card:#13131e;
+  --border:#1e1e2e;
+  --accent:#c8ff00;
+  --accent2:#a0d600;
+  --text:#f0f0f8;
+  --muted:#6b6b88;
+  --glow: 0 0 40px rgba(200,255,0,.18);
+  --ff-display:'Bebas Neue',sans-serif;
+  --ff-body:'DM Sans',sans-serif;
+  --ff-mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);overflow-x:hidden;cursor:none}
+
+/* ── Custom Cursor ─────────────────────────────────── */
+.cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(200,255,0,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease}
+.cursor.expand{width:20px;height:20px}
+.cursor-ring.expand{width:60px;height:60px;border-color:rgba(200,255,0,.2)}
+
+/* ── Noise overlay ─────────────────────────────────── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.4}
+
+/* ── Nav ───────────────────────────────────────────── */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px);background:rgba(6,6,10,.7);border-bottom:1px solid rgba(255,255,255,.04)}
+.nav-logo{font-family:var(--ff-display);font-size:28px;letter-spacing:2px;color:var(--text)}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.05em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{padding:9px 22px;border-radius:4px;background:var(--accent);color:#06060a;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:.03em;transition:all .2s;font-family:var(--ff-mono)}
+.nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* ── Hero ──────────────────────────────────────────── */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;overflow:hidden;z-index:2}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);animation:pulse 8s ease-in-out infinite}
+.orb1{width:600px;height:600px;background:rgba(200,255,0,.06);top:-100px;left:50%;transform:translateX(-50%)}
+.orb2{width:400px;height:400px;background:rgba(80,0,255,.06);bottom:0;right:-100px;animation-delay:3s}
+.orb3{width:300px;height:300px;background:rgba(0,200,255,.04);bottom:100px;left:-50px;animation-delay:5s}
+@keyframes pulse{0%,100%{transform:scale(1) translateX(-50%)}50%{transform:scale(1.1) translateX(-50%)}}
+.orb2{animation:pulse2 10s ease-in-out infinite}
+.orb3{animation:pulse3 12s ease-in-out infinite}
+@keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes pulse3{0%,100%{transform:scale(1)}50%{transform:scale(0.9)}}
+
+.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border:1px solid var(--border);border-radius:100px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:32px;font-family:var(--ff-mono);animation:fadeUp .8s ease both}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.hero h1{font-family:var(--ff-display);font-size:clamp(56px,10vw,130px);line-height:.92;letter-spacing:2px;color:var(--text);margin-bottom:8px;animation:fadeUp .8s .1s ease both}
+.hero h1 .accent{color:var(--accent);display:block}
+.hero-sub{font-size:16px;color:var(--muted);max-width:480px;margin:24px auto 40px;line-height:1.7;animation:fadeUp .8s .2s ease both}
+
+/* Waitlist form */
+.waitlist-form{display:flex;gap:8px;max-width:440px;width:100%;margin:0 auto;animation:fadeUp .8s .3s ease both}
+.waitlist-form input{flex:1;padding:14px 18px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-family:var(--ff-body);outline:none;transition:border .2s}
+.waitlist-form input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.waitlist-form input::placeholder{color:var(--muted)}
+.waitlist-form button{padding:14px 24px;border-radius:6px;background:var(--accent);color:#06060a;border:none;font-size:14px;font-weight:700;font-family:var(--ff-mono);cursor:pointer;white-space:nowrap;transition:all .2s;letter-spacing:.03em}
+.waitlist-form button:hover{background:var(--accent2);transform:translateY(-1px)}
+.waitlist-form button:active{transform:scale(.97)}
+.form-msg{margin-top:12px;font-size:13px;min-height:20px;font-family:var(--ff-mono);animation:fadeUp .4s ease both}
+.form-msg.success{color:var(--accent)}
+.form-msg.error{color:#ff6b6b}
+
+/* Social proof */
+.social-proof{display:flex;align-items:center;gap:12px;margin-top:32px;animation:fadeUp .8s .4s ease both}
+.avatars{display:flex}
+.avatars div{width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px;background:linear-gradient(135deg,#333,#555);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.avatars div:first-child{margin-left:0}
+.av1{background:linear-gradient(135deg,#c8ff00,#80aa00)!important}
+.av2{background:linear-gradient(135deg,#7f5af0,#3d2c8d)!important}
+.av3{background:linear-gradient(135deg,#ff6b6b,#c0392b)!important}
+.proof-text{font-size:12px;color:var(--muted)}
+.proof-text strong{color:var(--text)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Marquee ───────────────────────────────────────── */
+.marquee-wrap{padding:24px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;background:var(--surface);position:relative;z-index:2}
+.marquee-track{display:flex;gap:0;animation:marquee 20s linear infinite;width:max-content}
+.marquee-item{display:flex;align-items:center;gap:12px;padding:0 40px;font-family:var(--ff-display);font-size:18px;letter-spacing:2px;color:var(--muted);white-space:nowrap}
+.marquee-item .dot{color:var(--accent);font-size:20px}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── About Section ─────────────────────────────────── */
+.about{padding:100px 48px;max-width:1100px;margin:0 auto;position:relative;z-index:2}
+.section-eyebrow{font-family:var(--ff-mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.about-text h2{font-family:var(--ff-display);font-size:clamp(36px,5vw,64px);line-height:1;margin-bottom:24px;letter-spacing:1px}
+.about-text p{color:var(--muted);line-height:1.8;font-size:15px;margin-bottom:16px}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.stat{background:var(--card);padding:28px;display:flex;flex-direction:column;gap:6px}
+.stat-val{font-family:var(--ff-display);font-size:40px;letter-spacing:1px;color:var(--accent)}
+.stat-label{font-size:12px;color:var(--muted);letter-spacing:.05em}
+
+/* ── Features ──────────────────────────────────────── */
+.features{padding:0 48px 100px;max-width:1100px;margin:0 auto;position:relative;z-index:2}
+.features h2{font-family:var(--ff-display);font-size:clamp(36px,5vw,64px);letter-spacing:1px;margin-bottom:48px}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.feature{background:var(--card);padding:36px;position:relative;overflow:hidden;transition:background .3s}
+.feature:hover{background:#16162a}
+.feature::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:.3s}
+.feature:hover::before{opacity:1}
+.feat-icon{font-size:28px;margin-bottom:20px}
+.feat-num{position:absolute;top:20px;right:20px;font-family:var(--ff-mono);font-size:11px;color:var(--border)}
+.feature h3{font-family:var(--ff-display);font-size:24px;letter-spacing:.5px;margin-bottom:12px}
+.feature p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ── Meta strip ────────────────────────────────────── */
+.meta-strip{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:32px 48px;display:flex;justify-content:center;gap:60px;position:relative;z-index:2;background:var(--surface)}
+.meta-item{text-align:center}
+.meta-label{font-family:var(--ff-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.meta-val{font-family:var(--ff-display);font-size:22px;letter-spacing:1px;color:var(--text)}
+
+/* ── FAQ ───────────────────────────────────────────── */
+.faq{padding:100px 48px;max-width:800px;margin:0 auto;position:relative;z-index:2}
+.faq h2{font-family:var(--ff-display);font-size:clamp(36px,5vw,64px);letter-spacing:1px;margin-bottom:48px}
+.faq-item{border-bottom:1px solid var(--border);overflow:hidden}
+.faq-q{width:100%;background:none;border:none;padding:22px 0;display:flex;align-items:center;justify-content:space-between;color:var(--text);font-size:15px;font-family:var(--ff-body);cursor:pointer;text-align:left;gap:16px;transition:color .2s}
+.faq-q:hover{color:var(--accent)}
+.faq-q .icon{font-size:20px;color:var(--accent);flex-shrink:0;transition:transform .3s;font-family:var(--ff-mono)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.faq-a p{padding:0 0 20px;color:var(--muted);font-size:14px;line-height:1.8}
+.faq-item.open .faq-q .icon{transform:rotate(45deg)}
+.faq-item.open .faq-a{max-height:200px}
+
+/* ── CTA section ───────────────────────────────────── */
+.cta-section{padding:100px 48px;text-align:center;position:relative;z-index:2;overflow:hidden}
+.cta-section::before{content:'';position:absolute;width:600px;height:600px;background:rgba(200,255,0,.05);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(80px);pointer-events:none}
+.cta-section h2{font-family:var(--ff-display);font-size:clamp(40px,7vw,90px);letter-spacing:2px;margin-bottom:16px}
+.cta-section p{color:var(--muted);font-size:15px;margin-bottom:40px}
+.cta-links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-outline{padding:13px 28px;border-radius:6px;border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:14px;font-family:var(--ff-mono);transition:all .2s;letter-spacing:.03em}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-fill{padding:13px 28px;border-radius:6px;background:var(--accent);color:#06060a;text-decoration:none;font-size:14px;font-weight:700;font-family:var(--ff-mono);transition:all .2s;letter-spacing:.03em}
+.btn-fill:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* ── Footer ────────────────────────────────────────── */
+footer{border-top:1px solid var(--border);padding:32px 48px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.footer-logo{font-family:var(--ff-display);font-size:22px;letter-spacing:2px}
+.footer-logo span{color:var(--accent)}
+footer p{font-size:12px;color:var(--muted);font-family:var(--ff-mono)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:12px;color:var(--muted);text-decoration:none;font-family:var(--ff-mono);transition:color .2s}
+.footer-links a:hover{color:var(--accent)}
+
+/* ── Scroll reveal ─────────────────────────────────── */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── Responsive ────────────────────────────────────── */
+@media(max-width:768px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  .about{padding:60px 20px}
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .features{padding:0 20px 60px}
+  .features-grid{grid-template-columns:1fr}
+  .meta-strip{padding:24px 20px;gap:24px;flex-wrap:wrap}
+  .faq{padding:60px 20px}
+  .cta-section{padding:60px 20px}
+  footer{padding:24px 20px;flex-direction:column;gap:12px;text-align:center}
+  .waitlist-form{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">EVO<span>LUX</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#waitlist" class="nav-cta">GET ACCESS</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="waitlist">
+  <div class="hero-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="hero-tag">Beyond Artificial Intelligence</div>
+
+  <h1>
+    Early Access to
+    <span class="accent">Game-Changing AI</span>
+  </h1>
+
+  <p class="hero-sub">Unlock exclusive early access to groundbreaking AI. Subscribe now and stay ahead of the future.</p>
+
+  <div class="waitlist-form">
+    <input type="email" id="email-input" placeholder="Enter your email address"/>
+    <button onclick="joinWaitlist()">SUBSCRIBE</button>
+  </div>
+  <div class="form-msg" id="form-msg"></div>
+
+  <div class="social-proof">
+    <div class="avatars">
+      <div class="av1">A</div>
+      <div class="av2">B</div>
+      <div class="av3">C</div>
+      <div>+</div>
+    </div>
+    <p class="proof-text">Trusted by <strong id="count-display">1,000+</strong> early adopters</p>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item"><span class="dot">✦</span> Intelligent Automation</div>
+    <div class="marquee-item"><span class="dot">✦</span> Predictive Intelligence</div>
+    <div class="marquee-item"><span class="dot">✦</span> Seamless Integration</div>
+    <div class="marquee-item"><span class="dot">✦</span> Adaptive Learning</div>
+    <div class="marquee-item"><span class="dot">✦</span> Natural Language Processing</div>
+    <div class="marquee-item"><span class="dot">✦</span> Real-Time Insights</div>
+    <div class="marquee-item"><span class="dot">✦</span> Intelligent Automation</div>
+    <div class="marquee-item"><span class="dot">✦</span> Predictive Intelligence</div>
+    <div class="marquee-item"><span class="dot">✦</span> Seamless Integration</div>
+    <div class="marquee-item"><span class="dot">✦</span> Adaptive Learning</div>
+    <div class="marquee-item"><span class="dot">✦</span> Natural Language Processing</div>
+    <div class="marquee-item"><span class="dot">✦</span> Real-Time Insights</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about reveal" id="about">
+  <p class="section-eyebrow">// About Evolux</p>
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>AI THAT EVOLVES WITH YOU</h2>
+      <p>Experience AI that automates tasks, enhances productivity, and delivers intelligent insights – all seamlessly integrated into your workflow.</p>
+      <p>Designed to evolve, it helps you work smarter, innovate faster, and stay ahead of the innovation curve.</p>
+    </div>
+    <div class="about-stats">
+      <div class="stat"><div class="stat-val">Q3</div><div class="stat-label">Beta Access: 2025</div></div>
+      <div class="stat"><div class="stat-val">NLP</div><div class="stat-label">Technology: ML & NLP</div></div>
+      <div class="stat"><div class="stat-val">∞</div><div class="stat-label">Adaptive, Self-Learning</div></div>
+      <div class="stat"><div class="stat-val">3×</div><div class="stat-label">Avg. Productivity Gain</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- META STRIP -->
+<div class="meta-strip reveal">
+  <div class="meta-item"><div class="meta-label">Beta Access</div><div class="meta-val">Q3, 2025</div></div>
+  <div class="meta-item"><div class="meta-label">AI Type</div><div class="meta-val">Adaptive, Self-Learning</div></div>
+  <div class="meta-item"><div class="meta-label">Technology</div><div class="meta-val">ML & NLP</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="features reveal" id="features">
+  <p class="section-eyebrow">// Core Capabilities</p>
+  <h2>BUILT TO THINK.<br>DESIGNED TO ACT.</h2>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feat-num">01</div>
+      <div class="feat-icon">⚡</div>
+      <h3>INTELLIGENT AUTOMATION</h3>
+      <p>Automate repetitive workflows with AI that understands context, not just commands.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-num">02</div>
+      <div class="feat-icon">🔮</div>
+      <h3>PREDICTIVE INTELLIGENCE</h3>
+      <p>Anticipate needs before they arise with models trained on real behavioral patterns.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-num">03</div>
+      <div class="feat-icon">🔗</div>
+      <h3>SEAMLESS INTEGRATION</h3>
+      <p>Plug into your existing stack. Web, mobile, desktop — zero friction, full power.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-num">04</div>
+      <div class="feat-icon">🧠</div>
+      <h3>ADAPTIVE LEARNING</h3>
+      <p>The more you use it, the smarter it gets. A system that truly evolves with you.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-num">05</div>
+      <div class="feat-icon">📊</div>
+      <h3>REAL-TIME INSIGHTS</h3>
+      <p>Get live analytics and actionable recommendations exactly when you need them.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-num">06</div>
+      <div class="feat-icon">🛡️</div>
+      <h3>ENTERPRISE SECURITY</h3>
+      <p>Privacy-first architecture. Your data never leaves your control.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq reveal" id="faq">
+  <p class="section-eyebrow">// FAQ</p>
+  <h2>GOT QUESTIONS?</h2>
+
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      How does the waitlist work?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>Sign up for early access and get updates plus exclusive entry before the public launch. We'll notify you via email when your spot is ready.</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      Is there a cost to join the waitlist?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>No, signing up for the waitlist is completely free with no commitments or fees!</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      Will I get early access if I join the waitlist?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>Yes! Waitlist members will be the first to try out the AI before the public release. Priority access is granted in signup order.</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      What platforms does it support?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>Evolux is cloud-based and compatible with web, mobile, and desktop applications. One account, all devices.</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      When will the product launch?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>The launch is planned for Q3 2025, with beta access available earlier for select waitlist users.</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      Who is this AI for?
+      <span class="icon">+</span>
+    </button>
+    <div class="faq-a"><p>Designed for professionals, teams, and businesses looking to enhance productivity and automate complex workflows.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <p class="section-eyebrow">// Stay Connected</p>
+  <h2>READY TO EVOLVE?</h2>
+  <p>Message us and follow for the latest updates, news, and exclusive insights.</p>
+  <div class="cta-links">
+    <a href="mailto:hello@evolux.ai" class="btn-outline">WRITE US</a>
+    <a href="#waitlist" class="btn-fill">JOIN WAITLIST</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">EVO<span>LUX</span></div>
+  <p>© 2025, Evolux. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#">Licenses</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+</footer>
+
+<script>
+// ── Custom cursor ──────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px';
+  ring.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,input').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('expand'); ring.classList.add('expand'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('expand'); ring.classList.remove('expand'); });
+});
+
+// ── Waitlist ───────────────────────────────────────────
+async function joinWaitlist() {
+  const email = document.getElementById('email-input').value.trim();
+  const msg = document.getElementById('form-msg');
+  if (!email) { showMsg('Please enter your email.', 'error'); return; }
+
+  const btn = document.querySelector('.waitlist-form button');
+  btn.textContent = 'JOINING...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/waitlist', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email})
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showMsg("🎉 You're on the list! We'll be in touch.", 'success');
+      document.getElementById('email-input').value = '';
+      if (data.count) document.getElementById('count-display').textContent = (data.count + 1000).toLocaleString() + '+';
+    } else {
+      showMsg(data.message || 'Something went wrong.', 'error');
+    }
+  } catch(e) {
+    showMsg('Could not connect to server.', 'error');
+  } finally {
+    btn.textContent = 'SUBSCRIBE';
+    btn.disabled = false;
+  }
+}
+
+function showMsg(text, type) {
+  const msg = document.getElementById('form-msg');
+  msg.textContent = text;
+  msg.className = 'form-msg ' + type;
+}
+
+document.getElementById('email-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') joinWaitlist();
+});
+
+// ── FAQ ────────────────────────────────────────────────
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ── Scroll reveal ──────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, {threshold: 0.1});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
